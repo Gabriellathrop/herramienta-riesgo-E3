@@ -2,7 +2,7 @@
 
 Gabriel Lathrop · RUT 21572201-5 · IA usada: Claude (Anthropic), en un proyecto con todos los enunciados, bases y programas del curso.
 
-Los prompts de los desafíos anteriores van **resumidos**. El del examen va textual.
+Los prompts van textuales. La herramienta reutiliza el código en R de mis desafíos 4, 5 y 6, que también hice con IA y verifiqué en su momento.
 
 ---
 
@@ -19,6 +19,7 @@ Los prompts de los desafíos anteriores van **resumidos**. El del examen va text
 - **`probar_mi_E3.R`:** 15/15 OK con mi RUT y sin fallas con los 60 RUT.
 - **El recálculo en Python** da 30/30 cifras iguales (diferencia < 10⁻¹²) con mi RUT y con otros 9.
 - **Error que encontré en lo que venía de la IA:** el lector de la T-bill del D6 tenía un criterio de respaldo para decidir entre mes/día y día/mes que premiaba las "fechas más ordenadas". Eso suponía que el archivo venía en orden. En el examen la T-bill viene **desordenada**, así que ese criterio no sirve: lo saqué y dejé solo el de los fines de semana. Acá no cambia la cifra, porque 2.231 fechas tienen el segundo número > 12 y eso ya decide que es `mm/dd`. Pero con otro archivo sí podría haber leído mal las fechas.
+- **Un error de la IA que venía de los desafíos:** en la clase 5 la IA había calculado el rendimiento por dividendo q con una fórmula distinta a la del enunciado del D5 (diferencia de logaritmos en vez de ln(1 + Σ dₜ) de los últimos 252 días). Lo corregí comparando el código con la definición, y la herramienta usa la fórmula del enunciado, igual que la pauta del D5.
 - **Los splits sin evento.** Le pedí medir qué pasa si se registraran. Son 23 en el mercado y uno en mi cartera (EMI4463, 16-09-2022). Decidí seguir la regla 6 del D4 al pie de la letra y documentarlo como limitación.
 
 ## 1b. Examen E3: verificación contra las pautas del profesor
@@ -32,42 +33,9 @@ Los prompts de los desafíos anteriores van **resumidos**. El del examen va text
 - Corrí las dos pautas sobre la base del examen con mi cartera y comparé cifra por cifra. Las 31 + 9 cifras del D4, las 35 + 11 del D5 y el backtest día a día salieron iguales (diferencia < 10⁻¹²), y lo repetí con los 60 RUT. Quedó en `verificacion/comparar_con_pautas.R`.
 - La pauta del D4 confirma que el split solo sale de `eventos_corporativos.csv`, así que los 23 splits sin registrar quedan como limitación y no se corrigen.
 - Alineé con la pauta tres detalles que en esta base no cambian nada, pero que en casos extremos sí podrían: el p-valor `1 - pchisq()` (la IA había usado `lower.tail = FALSE`, que difiere cuando el p-valor es casi cero), el corte de escala de las tasas (la pauta usa > 0,3; la IA había propuesto ≥ 0,25 más una comparación con los plazos vecinos) y las fechas de cupón con `seq()`.
+- Al correr la comparación en mi Mac, la convexidad difería de la pauta en la novena cifra decimal (10⁻⁹, muy bajo la tolerancia de 10⁻⁴). La causa: la IA había escrito un término de la curva NSS como `-expm1(-x)/x` y la pauta como `(1-exp(-x))/x`. Son iguales en matemática, pero el procesador del Mac los redondea distinto. Lo cambié a la forma de la pauta y quedó exacto.
 - Para el D6, que no tiene pauta, comparé los t de Newey–West con el paquete `sandwich` (`prewhite = FALSE, adjust = FALSE`): iguales al último decimal.
-
-## 2. Desafío 6: ¿habilidad o suerte?
-
-**Prompt (resumido):** "Haz el desafío 6 igual que los anteriores: revisa tbill_3m.csv buscando las trampas y verifica todo".
-
-**Qué verifiqué:**
-- El ejemplo de seis días de la lámina: error estándar 0,782 %, t clásico 2,74 y t de NW 2,56.
-- Que con L = 0 el t de NW / t clásico sea √(n/(n−1)). En el examen da 1,000286, que es justo eso.
-- Los errores de Newey–West contra `sandwich::NeweyWest(prewhite = FALSE, adjust = FALSE)` y contra statsmodels con `use_correction = False`.
-- Que el pronóstico del día t no use el retorno del día t.
-- **Las fechas de la T-bill:** confirmé con el archivo crudo que son `mm/dd/aaaa`, porque hay fechas como 12/13/2010 (no existe el mes 13). Leerlas como `dd/mm` habría dejado 2.237 filas sin fecha.
-- **La escala de la tasa:** está en % anual. Si no se divide por 100, el alfa cambia de signo.
-
-## 3. Desafío 5: cobertura y tasas
-
-**Prompt (resumido):** "Haz el desafío 5 cuidando las fallas intencionales del profesor en tasas_mercado.csv y bonos_fondo.csv".
-
-**Qué verifiqué:**
-- Una tasa a mano (UST-1M, nominal semestral → continua).
-- Los límites de la curva: z(0) = β0+β1 y z(∞) = β0.
-- La paridad put-call, y que la binomial y Monte Carlo converjan a Black–Scholes.
-- Un bono a mano para la duración.
-- **Error de la IA:** en el bloque 2 de la clase 5 calculó q como diferencia de logaritmos en la ventana, pero el enunciado del D5 lo define como ln(1 + Σ dₜ) de los últimos 252 días. Lo corregí.
-- **Más errores de la IA:** al revisar el memo cifra por cifra, había tres mal (11 acciones de Santiago en vez de 12, 270 mil en vez de 274 mil USD y 15.911 en vez de 15.912 pb).
-
-## 4. Desafío 4: el lector de datos crudos y el backtest
-
-**Prompt (resumido):** "Haz el desafío 4 en R; revisa fechas, orden, duplicados y que los resultados cuadren con las bases".
-
-**Qué verifiqué:**
-- El split de EMI1722 a mano: sin k, el retorno daba −67 %; con k = 3 da −1,65 %.
-- Que el precio del día del split ya viene dividido (razón × k ≈ 1 en todos los splits).
-- El recálculo independiente en Python (31 métricas y 9 indicadores iguales) y `probar_mi_entrega4.R`.
-- **Lo que la IA no veía sola:** los splits que faltan en eventos. Los encontré buscando caídas de exactamente 1/2 o 1/3.
 
 ---
 
-**Resumen:** la IA escribió los borradores y los recálculos. Yo verifiqué cada regla contra el enunciado con ejemplos de mi cartera, abrí los archivos para buscar las trampas y comparé las cifras con un cálculo independiente antes de aceptar cualquier número.
+**Resumen:** la IA escribió los borradores del código en R y los recálculos. Yo verifiqué cada regla contra el enunciado con ejemplos de mi cartera, abrí los archivos para buscar las trampas y comparé las cifras con un cálculo independiente antes de aceptar cualquier número.
