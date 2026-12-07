@@ -1,0 +1,2 @@
+Deje aquí los 13 archivos de base_E3.zip si quiere (git no los sube).
+Ejemplo: Rscript herramienta_E3.R datos 21572201-5 salida
