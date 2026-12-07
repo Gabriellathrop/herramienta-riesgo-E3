@@ -1,0 +1,14 @@
+# Datos del curso: NO se suben (regla del examen)
+datos/*
+!datos/LEEME.txt
+*.csv
+*.zip
+*.csv.gz
+# Salidas de la herramienta
+salida*/
+# R / sistema
+.Rhistory
+.RData
+.Rproj.user/
+.DS_Store
+__pycache__/
