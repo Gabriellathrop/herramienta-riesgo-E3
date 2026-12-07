@@ -30,10 +30,10 @@ Los prompts van textuales. La herramienta reutiliza el código en R de mis desaf
 (Le adjunté `pauta_desafio4_comentada.R` y `pauta_desafio5_comentada.R`).
 
 **Qué verifiqué:**
-- Corrí las dos pautas sobre la base del examen con mi cartera y comparé cifra por cifra. Las 31 + 9 cifras del D4, las 35 + 11 del D5 y el backtest día a día salieron iguales (diferencia < 10⁻¹²), y lo repetí con los 60 RUT. Quedó en `verificacion/comparar_con_pautas.R`.
+- Corrí las dos pautas sobre la base del examen con mi cartera y comparé cifra por cifra. Las 31 + 9 cifras del D4, las 35 + 11 del D5 y el backtest día a día salieron iguales (diferencia relativa máxima de 10⁻⁹; el profesor tolera 10⁻⁴), y lo repetí con los 60 RUT. Quedó en `verificacion/comparar_con_pautas.R`.
 - La pauta del D4 confirma que el split solo sale de `eventos_corporativos.csv`, así que los 23 splits sin registrar quedan como limitación y no se corrigen.
 - Alineé con la pauta tres detalles que en esta base no cambian nada, pero que en casos extremos sí podrían: el p-valor `1 - pchisq()` (la IA había usado `lower.tail = FALSE`, que difiere cuando el p-valor es casi cero), el corte de escala de las tasas (la pauta usa > 0,3; la IA había propuesto ≥ 0,25 más una comparación con los plazos vecinos) y las fechas de cupón con `seq()`.
-- Al correr la comparación en mi Mac, la convexidad difería de la pauta en la novena cifra decimal (10⁻⁹, muy bajo la tolerancia de 10⁻⁴). La causa: la IA había escrito un término de la curva NSS como `-expm1(-x)/x` y la pauta como `(1-exp(-x))/x`. Son iguales en matemática, pero el procesador del Mac los redondea distinto. Lo cambié a la forma de la pauta y quedó exacto.
+- Al correr la comparación en mi Mac, la convexidad difería de la pauta en la novena cifra decimal (10⁻⁹, muy bajo la tolerancia de 10⁻⁴). La causa: la IA había escrito un término de la curva NSS como `-expm1(-x)/x` y la pauta como `(1-exp(-x))/x`. Son iguales en matemática, pero el procesador del Mac los redondea distinto. Lo cambié a la forma de la pauta. En mi Mac queda una diferencia de 10⁻⁹, que es redondeo de la máquina y está 100.000 veces bajo la tolerancia; ninguna cifra de `resultados_E3.csv` cambió.
 - Para el D6, que no tiene pauta, comparé los t de Newey–West con el paquete `sandwich` (`prewhite = FALSE, adjust = FALSE`): iguales al último decimal.
 
 ---

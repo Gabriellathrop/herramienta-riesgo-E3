@@ -69,7 +69,7 @@ Archivos que la herramienta deja en `<carpeta_salida>`:
 
 ## 6. Cómo la verifiqué
 
-- **Contra las pautas comentadas del profesor (D4 y D5):** corrí `pauta_desafio4_comentada.R` y `pauta_desafio5_comentada.R` sobre la base del examen con mi cartera. Las **31 métricas y 9 indicadores del D4, las 35 métricas y 11 indicadores del D5 y el backtest día a día son iguales** (diferencia relativa máxima de 7·10⁻¹³). Lo repetí con los 60 RUT del archivo. Para repetirlo (las pautas no van en el repositorio; se bajan de Webcursos):
+- **Contra las pautas comentadas del profesor (D4 y D5):** corrí `pauta_desafio4_comentada.R` y `pauta_desafio5_comentada.R` sobre la base del examen con mi cartera. Las **31 métricas y 9 indicadores del D4, las 35 métricas y 11 indicadores del D5 y el backtest día a día son iguales** (diferencia relativa máxima de 10⁻⁹, por redondeo de la máquina; el profesor tolera 10⁻⁴). Lo repetí con los 60 RUT del archivo. Para repetirlo (las pautas no van en el repositorio; se bajan de Webcursos):
   ```
   Rscript verificacion/comparar_con_pautas.R ../base_E3 21572201-5 <carpeta_con_las_pautas>
   ```
